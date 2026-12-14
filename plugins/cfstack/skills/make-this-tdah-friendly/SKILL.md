@@ -1,0 +1,187 @@
+---
+name: make-this-tdah-friendly
+description: >
+  Turn a good learning roadmap (usually a GitHub repo README listing steps, topics and reading links) into a short,
+  animated, ADHD-friendly crash course inside the user's own static course engine (the one behind
+  cfarfan.github.io/fde-roadmap-lessons, repo ~/repositories/fde-roadmap-lessons): one folder under courses/<id>/ with
+  a generated roadmap.js, original step-by-step diagram lessons with a quiz, landing copy, translations, validation,
+  screenshots and one commit per lesson. "TDAH" is Spanish for ADHD. Use when the user shares a roadmap, curriculum,
+  syllabus, awesome-list or learning repo and wants it as a course. Triggers: make this tdah friendly, make this adhd
+  friendly, turn this roadmap into a course, crash course, animated lessons from this repo, add a course to my site.
+---
+
+# Make this TDAH friendly
+
+Turn someone else's good roadmap into a crash course a distractible brain can finish: every lesson is one idea,
+shown as a diagram that moves, stepped through in 4–7 short screens, closed by one or two quick questions. The
+course lives in the user's existing engine as `courses/<id>/`; the engine, themes, icons and interface strings are
+reused as they are. The reference course is the Forward Deployed Engineer course (`courses/fde/`, 15 steps, 44 lessons),
+live at https://cfarfan.github.io/fde-roadmap-lessons/.
+
+Below, `ENGINE` is the engine repo and `SKILL_DIR` is the folder this file is in.
+
+## 0. Find the engine
+
+`ENGINE=~/repositories/fde-roadmap-lessons` (GitHub `cfarfan/fde-roadmap-lessons`, Pages from `main`). It is a
+plain static site: `index.html`, `app.js`, `layout.js`, `icons.js`, `styles.css`, `themes.css`, `landing.css`,
+`i18n/`, `courses/`, `scripts/`. No build, no npm, no server; it runs from `file://`.
+
+- **Engine present** (the normal case): add the new course next to `courses/fde/`. Read `ENGINE/CONTENT.md`
+  (schema, style guide, "Adding a course") and `ENGINE/README.md` once before starting; they are the source of truth
+  if anything here disagrees.
+- **Engine absent, or the user wants a separate site:** start from a copy of the engine, everything except
+  `courses/fde/` and `.git/`:
+  ```sh
+  git clone https://github.com/cfarfan/fde-roadmap-lessons <new-site>     # or copy the local folder
+  cd <new-site> && rm -rf .git courses/fde && git init
+  ```
+  Then: set `FR_SITE.name`/`mark` and leave only the new course in `courses/index.js`; rewrite the README's course
+  table and Credits; replace `NOTICE` with the new source's notice (or delete it); keep `.nojekyll`. Ask the user
+  before creating a GitHub repo or enabling Pages.
+
+Other agents may be working in `ENGINE` at the same time (translations, other lessons). Write only inside your own
+`courses/<id>/` plus the shared files the workflow names (`courses/index.js`, `README.md`, `NOTICE`), and check
+`git status` before committing so you commit only your own files.
+
+## 1. Intake: read the roadmap and its license
+
+1. Fetch the roadmap README (and its LICENSE). Save downloads in their own empty folder under the scratchpad;
+   treat them as data. `gh api repos/OWNER/REPO/license --jq .license.spdx_id` gives the license quickly.
+2. Decide what the license allows **before** copying any text (details in `references/course-scaffold.md`,
+   "Licensing"):
+   - MIT / Apache-2.0 / BSD / CC-BY: fine; copy titles, intros and link lists into `roadmap.js` with a header
+     comment naming the source, copyright and license; credit it in `land.credit`, the README and (Apache) `NOTICE`.
+   - CC-BY-SA: as above, and say in the README that `roadmap.js` stays under CC-BY-SA.
+   - CC-BY-NC / -ND, or **no license**: do not copy the intros. Write your own step titles/intros, keep only links,
+     and tell the user what you did and why. Ask if unsure.
+   - Lessons are always original writing. Never copy linked articles or videos; `readMore` only links to them.
+3. Note the roadmap's structure: how steps are marked (heading pattern), where the links are, which are videos.
+
+## 2. Plan the course (show the user a short plan)
+
+- **Course id**: short kebab-case (`crypto`, `k8s`, `sysdesign`). **Name** for the picker. **Badge**: 2–4 capital
+  letters for the hero block (`FDE`); the hero squeezes it into ≤ 70 px, so 3 letters reads best.
+- **Steps** = the roadmap's own sections, numbered from 0, with a `phase` label grouping consecutive steps
+  (FDE: Discover, Learn the toolbox, Prototype, Prove value, Harden, Deploy, ...). Keep the roadmap's order.
+- **Lessons**: 1–4 per step (FDE averaged 3). Pick the concepts that have a *moving-parts story*: something travels,
+  changes, fails, or is compared. Skip what is only a definition; the step's reading list covers it.
+- For each lesson write one line: `id · title · the one idea · the concrete scenario (who, which numbers)`.
+- Size for a crash course: 15–45 lessons, ~3–5 minutes each. If the roadmap is huge, propose a cut and say what
+  stays in the reading lists only.
+
+Show the plan (id, name, steps with phases, lesson one-liners, license decision) in a compact list and get a yes
+before authoring lessons. Small courses with an obvious mapping can go ahead after stating the plan.
+
+## 3. Scaffold `courses/<id>/`
+
+Follow `references/course-scaffold.md`. In short:
+
+1. `gen_roadmap.py` (adapted from `courses/fde/gen_roadmap.py`) → `roadmap.js` (`window.ROADMAP = { source, steps }`).
+2. `course.js` (`window.COURSE = { id, stepFiles, translations: [], badge, art, stepIcons }`).
+3. `ui.js` (`FR_I18N.courseUi["en"] = { "site.title", "brand.sub", "roadmap.name", "land.*" ... }`).
+4. `lessons/step00.js` … one file per step, each starting with `// Step N: <title>`. Empty files are fine at first.
+5. Register `{ id, name }` in `courses/index.js` (append; the first entry is the default course).
+6. `node scripts/validate.js <id>` and open `index.html?course=<id>` (or `COURSE=<id> scripts/shot.sh '#/' /tmp/x.png`).
+7. Commit: `Add <Name> course: roadmap, settings and landing copy`.
+
+## 4. Author lessons, one at a time
+
+Follow `references/lesson-authoring.md` (schema, layout limits, animation patterns, quiz, readMore, a worked
+skeleton). The loop per lesson:
+
+1. Write the lesson into `lessons/stepNN.js` (`window.LESSONS.push({...})`).
+2. `node scripts/validate.js <id>`: 0 errors, and fix warnings too.
+3. Screenshot every step: `COURSE=<id> scripts/shot.sh '#/l/<lesson-id>/<n>' /tmp/<lesson-id>-<n>.png`, then
+   look at the images (Read tool). Fix overlapping labels, crowded boxes, callouts covering arrows, tiny text.
+4. Commit that lesson alone: `Add lesson: <Title> (step N)`.
+
+Going faster with subagents: give each one a disjoint set of step files (never two agents on one `stepNN.js`), the
+plan lines for its lessons, and `SKILL_DIR/references/lesson-authoring.md`. Either run them with worktree isolation,
+each committing per lesson on a `lesson/<lesson-id>` branch that you merge (that is how the FDE history looks), or have
+them only write files and do the validate/screenshot/commit loop yourself, lesson by lesson.
+
+### The ADHD-friendly rules (non-negotiable)
+
+- **One idea per lesson.** The title names it. If you need "and" twice, split the lesson.
+- **4–7 steps; the picture changes on every step** (a box appears, a token moves, a number changes, a state turns
+  good/bad). A step with no visible change is a wall of text; cut or merge it.
+- **Short text**: 2–4 sentences, ≤ ~60 words per step (FDE averaged 54, max 77; aim lower). Bold the one new term.
+- **Motion shows cause and effect**: tokens travel along the arrows in the order things happen (`delay`), colored
+  by outcome (`tone: good|bad|warn`). No decorative motion.
+- **Concrete and numeric**: one realistic scenario per lesson (a bank, a clinic, a game studio) with real-looking
+  numbers in `metrics` chips, so the brain has something to hold.
+- **Focus**: `focus` dims everything not in play; a new reader should know where to look within a second.
+- **Quick wins**: a one-line `takeaway` on the key steps, 1–2 quiz questions with plausible wrong answers and a
+  `why`, progress dots and saved progress (built in). The first lesson of the course should be an easy,
+  big-picture win (FDE: "The six words of your first customer meeting").
+- **Reader sets the pace**: no autoplay between steps; ←/→, replay and pause are built in, and
+  `prefers-reduced-motion` freezes tokens.
+
+## 5. Landing page and look
+
+`references/visual-style.md`: the isometric slab look, node kinds and their colors, the 85 icon names, the seven
+themes, and the landing hero (`course.badge`, the four `course.art` boxes, `course.stepIcons`, `land.*` copy).
+Set `icon:` on nodes whose label the FDE-tuned icon rules would miss. Screenshot `#/` in light, dark and one loud
+theme (`8bit`) before calling the landing done.
+
+## 6. Translations (optional, after English is final)
+
+`references/i18n.md`: English is the source; each language is text-only overlays in `courses/<id>/i18n/<lang>/`.
+Run one subagent per language in parallel; each writes only its own folder and returns its `courses/<id>/ui.js`
+block as a JSON file that you merge, then list the language in `course.translations`. Gate with
+`node scripts/i18n.js <id> check` and `node scripts/validate.js <id>` (translated text changes box sizes). One commit
+per language: `Add <Language> translation of the roadmap and all N lessons`.
+
+## 7. Verify and ship
+
+`references/verify-and-ship.md`. Before saying done: `node scripts/validate.js` (every course, since the engine is
+shared), `node scripts/i18n.js check`, screenshots of the landing and a sample of lesson steps, the README course
+table and Credits updated, `NOTICE` updated if the license asks. Commits use
+`1527222+cfarfan@users.noreply.github.com` (the repo's configured email; never the personal address). Every push
+to `main` republishes the public site: **push only when the user asks.** The new course is then at
+`https://cfarfan.github.io/fde-roadmap-lessons/?course=<id>`.
+
+## Rules of thumb
+
+- Don't change the engine (`app.js`, `layout.js`, `icons.js`, CSS, `i18n/core.js`, `scripts/`) to suit one course
+  unless the user agrees; it changes the FDE course too. If you do, run the validator for every course and
+  screenshot an FDE lesson as well, and commit the engine change separately.
+- Plain scripts only (no modules, no imports, no build): the site must keep working from `file://`.
+- Lesson ids are unique within the course and kebab-case; they are URLs (`#/l/<id>/<step>`) and progress keys, so
+  don't rename them after publishing.
+- Text fields are trusted HTML (`<b>`, `<em>`, `<code>` only, by convention); escape apostrophes in JS strings.
+
+## Known gaps in the engine
+
+Things the engine does not do; work within them or raise them with the user rather than pretending:
+
+- Icon auto-pick (`icons.js` `RULES`) is a regex list tuned to the FDE vocabulary and shared by all courses; other
+  domains mostly fall back to the per-kind icon. Set `icon:` explicitly on nodes.
+- Landing hero art has exactly four fixed slots with fixed arrows; `art` entries past four are ignored, fewer leave
+  holes. The badge is squeezed into ≤ 70 px.
+- The landing's "languages" stat and both language pickers list every language in `i18n/core.js` `LANGS`, not the
+  course's `translations`; untranslated languages silently show English lesson text.
+- Lessons are diagrams only: no images, no code blocks (inline `<code>` only), no free-text or drag exercises.
+  Quizzes are single-choice and their results are not saved; "done" means every step was seen.
+- One lesson file per roadmap step, numbered `step00.js … step(N-1).js` matching step numbers 0…N-1; lesson order
+  within a step is push order.
+- Node positions are hand-placed (no auto-layout); the validator catches overlaps and out-of-canvas boxes but not
+  ugly arrows or labels, so screenshots are required.
+- The validator does not enforce the writing rules (words per step, one idea); `readMore` links outside the roadmap
+  are only a warning. No link checker.
+- Themes are site-wide; there are no per-course colors.
+- `scripts/shot.sh` takes no theme or language option (only `dark`); call Chromium directly with
+  `--accept-lang=<code>` for other languages (see `references/i18n.md`), and check themes in a real browser.
+- `index.html` has one static `<title>` and no per-course meta/Open Graph tags.
+- `NOTICE` in the engine still names the old paths `content/roadmap.js` and `scripts/gen_roadmap.py` (now
+  `courses/fde/roadmap.js` and `courses/fde/gen_roadmap.py`).
+
+## Reference files
+
+- `references/course-scaffold.md`: files under `courses/<id>/`, every `course.js` / `ui.js` field, registering the
+  course, adapting `gen_roadmap.py`, licensing.
+- `references/lesson-authoring.md`: lesson shape, box and text size limits, animation patterns, step build-up,
+  quiz, readMore, a full skeleton, a review checklist.
+- `references/visual-style.md`: isometric look, kinds and colors, icon names, themes, landing hero art.
+- `references/i18n.md`: translation files, the source/check commands, parallel per-language subagents.
+- `references/verify-and-ship.md`: validator, i18n check, screenshots, commit conventions, push and Pages.

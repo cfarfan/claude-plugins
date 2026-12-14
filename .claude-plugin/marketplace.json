@@ -1,0 +1,14 @@
+{
+  "name": "cfarfan",
+  "description": "cfarfan's Claude Code plugins",
+  "owner": {
+    "name": "cfarfan"
+  },
+  "plugins": [
+    {
+      "name": "cfstack",
+      "description": "cfarfan's skills: turn roadmaps into ADHD-friendly animated crash courses, and more.",
+      "source": "./plugins/cfstack"
+    }
+  ]
+}
