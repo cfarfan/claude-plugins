@@ -6,7 +6,7 @@ it with `i18n/core.js` (`index.html?course=<id>`; without `?course` the first co
 ```
 courses/<id>/
   course.js          settings for the engine (window.COURSE)
-  ui.js              tab title, sidebar subtitle, landing copy, per language (FR_I18N.courseUi[lang])
+  ui.js              tab title, sidebar subtitle, course-home copy, per language (FR_I18N.courseUi[lang])
   roadmap.js         steps, phases, intros, reading lists (window.ROADMAP), generated
   gen_roadmap.py     regenerates roadmap.js from the upstream README
   lessons/stepNN.js  English lessons for step NN (window.LESSONS.push({...}))
@@ -25,16 +25,13 @@ window.COURSE = {
   id: 'crypto',                       // = folder name = id in courses/index.js; also the localStorage prefix fr.<id>.*
   stepFiles: 12,                      // lessons/step00.js .. step11.js; must equal the number of roadmap steps
   translations: [],                   // folders in i18n/ that are complete; add codes only after `i18n.js check` passes
-  // landing page
-  badge: 'CRY',                       // word on the block in the hero picture (≤ ~3-4 letters; squeezed to ≤ 70 px)
-  art: [['user', 'kind.user'], ['key', 'kind.tool'], ['lock', 'kind.service'], ['database', 'kind.data']], // [icon, label key]
+  color: '#b9f27c',                   // the course's own color: course-home stripe, sidebar mark, its hub card; not one the hub uses
   stepIcons: ['book', 'key', 'lock', /* ... one per step, indexed by step number; missing → 'book' */],
 };
 ```
 
-- `art`: exactly four `[icon, i18n key]` pairs; positions are fixed (three in a row, the fourth below the third,
-  connected by animated arrows 1→2→3 and 2→4). Label keys can be shared ones (`kind.customer`, `kind.agent`,
-  `kind.model`, `kind.data`, `kind.tool`, ...) or your own keys defined in the course `ui.js` for every language.
+- Colors in use: FDE `#f7e52a` (yellow), Blind 75 `#7cc8ff` (sky blue). The hub's palette is cream and black.
+- `badge`/`art` belonged to the old per-course landing and are gone; the badge now lives only on the hub card.
 - Icons are keys of `window.ICONS` in `icons.js` (list in `visual-style.md`).
 
 ## ui.js
@@ -44,21 +41,19 @@ These keys are the course's own (the i18n checker requires every English key in 
 
 | key | where it shows | placeholders |
 |---|---|---|
-| `site.title` | browser tab on the landing | `{site}` = `FR_SITE.name` |
+| `site.title` | browser tab on the course home | `{site}` = `FR_SITE.name` |
 | `brand.sub` | small line under the site name in the sidebar | |
-| `roadmap.name` | link text to the source roadmap (landing nav, footer credit) | |
-| `land.kicker` | small pill above the hero title | `{n}` lessons |
-| `land.title` | hero headline (short, punchy) | |
-| `land.lede` | hero paragraph | `{n}` lessons, `{steps}` steps |
-| `land.art` | alt text for the hero picture (describe the four boxes) | |
+| `roadmap.name` | link text to the source roadmap (top bar, footer credit; crumb if the course has no `name`) | |
+| `land.kicker` | small chip above the course-home title | `{n}` lessons |
+| `land.title` | course-home headline (short) | |
+| `land.lede` | paragraph under it | `{n}` lessons, `{steps}` steps |
 | `land.steps.title` | heading over the step cards | `{n}` steps |
 | `land.steps.lede` | paragraph under it | |
 | `land.credit` | footer credit | `{roadmap}` becomes a link to `ROADMAP.source` |
 
 Any shared key from `i18n/ui.js` can be overridden for this course by putting it here (lookup order is course
-language → shared language → course English → shared English). Useful ones: `land.how.title`, `land.how.lede`,
-`land.how.1.t/d`, `land.how.2.t/d`, `land.how.3.t/d` (the FDE copy talks about "requests, tokens and documents"; reword
-for non-software topics), `land.stat.readings`, `step.reading` ("Reading list from the roadmap"), `more.note`.
+language → shared language → course English → shared English). Useful ones: `land.start`, `step.reading` ("Reading
+list from the roadmap"), `more.note`.
 If you override a key, add it in every language the course lists, or the checker reports it missing.
 
 ```js
@@ -69,7 +64,6 @@ FR_I18N.courseUi["en"] = {   // English
   "land.kicker": "Cryptography · {n} animated lessons",
   "land.title": "...",
   "land.lede": "... {steps} steps, {n} diagrams that move, and a quick check after every lesson.",
-  "land.art": "An app window where a message travels from a user through a key and a lock to a database",
   "land.steps.title": "{n} steps from ... to ...",
   "land.steps.lede": "...",
   "land.credit": "Based on the {roadmap} by <author> (<license>).",
@@ -130,6 +124,7 @@ Adapting to another README:
 window.FR_SITE = {
   name: 'cfarfan.github.io',
   mark: 'CF',
+  home: 'https://cfarfan.github.io/',  // the hub; the course home's "All courses" crumb links here
   courses: [
     { id: 'fde', name: 'Forward Deployed Engineer' },
     { id: 'crypto', name: 'Cryptography' },        // append; the first entry stays the default
@@ -137,8 +132,10 @@ window.FR_SITE = {
 };
 ```
 
-With two or more courses the landing shows a course picker (`?course=<id>`). Progress is stored per course
-(`fr.<id>.progress`, `fr.<id>.read`, `fr.<id>.last`); theme (`fr.theme`) and language (`fr.lang`) are shared.
+With two or more courses in one site the top bar shows a course picker (`?course=<id>`). Progress is stored per course
+(`fr.<id>.progress`, `fr.<id>.read`, `fr.<id>.last`); theme (`fr.theme`) and language (`fr.lang`) are shared by every
+course and the hub (all on the cfarfan.github.io origin). Whether the course has its own site or not, add its card to
+the hub (`hub.md`).
 
 ## Credit and licensing
 

@@ -1,6 +1,6 @@
 # Visual style
 
-The look is shared by every course; a course chooses node kinds, icons, and its landing picture, nothing else.
+The look is shared by every course; a course chooses node kinds, icons, its step icons and its `color`, nothing else.
 Don't restyle the engine for one course.
 
 ## The diagram look (styles.css, app.js `buildDiagram`)
@@ -56,40 +56,38 @@ for people kinds); else a per-kind default (`user`→user, `customer`→building
 new course** unless the screenshot shows the auto-pick is right. Adding icons or rules is an engine change (shared by
 all courses): keep the same 24×24 stroke style, and re-check FDE screenshots afterwards.
 
-## Themes (themes.css, landing.css)
+## Themes (styles.css, themes.css)
 
 `light` and `dark` (in styles.css; no `data-theme` = follow the system), plus `citrus`, `bubblegum`, `synthwave`,
 `volt`, `8bit` (themes.css). `Alt+T` / `Alt+Shift+T` cycle; saved in `localStorage['fr.theme']`, shared by all
 courses. Each theme sets the same variables (`--bg --panel --ink --accent --good --bad --info --warn --wire --cast
---sheen --floor-a --floor-b --grid --glyph --k-*`) and a landing palette (`--hero --hero-2 --hero-3 --hero-ink --deep
---deep-ink --pop --card*`). Adding a theme touches themes.css, landing.css, `THEMES` in app.js and `theme.<id>` in
-every language of i18n/ui.js; only do it if the user asks.
+--sheen --floor-a --floor-b --grid --glyph --k-*`). The hub (cfarfan.github.io) has the same seven themes in its
+`style.css` with its own landing palette and reads the same `fr.theme` key. Adding a theme touches themes.css,
+`THEMES` in app.js, `theme.<id>` in every language of i18n/ui.js, and the hub's style.css, hub.js and i18n.js; only
+do it if the user asks.
 
 Lessons must read well in all seven: never rely on a specific color in text ("the yellow box"); say "the model"
 instead. Check at least light, dark and 8bit (the 8-bit theme uses a pixel font with wider glyphs).
 
-## Landing page (app.js `viewHome`, `heroArt`; landing.css)
+## Course home (app.js `viewHome`; styles.css `.course-head`, `.step-grid`)
 
-Bold, grainy, hard-shadow course-site look. Top to bottom:
+There is no per-course landing page: the site-wide landing is the hub (`hub.md`). A course's `#/` is a plain page in
+the normal sidebar layout, top to bottom:
 
-1. **Hero** (`--hero` color): nav (steps, how it works, roadmap link, course picker when ≥ 2 courses, language,
-   theme, "Start learning"), `land.kicker` pill, `land.title` headline, `land.lede`, a Start/Continue button
-   (continues the last lesson), and the **hero picture**:
-   - an app window holding four icon boxes from `course.art` (slots: three in a row, the fourth under the third;
-     animated tokens run 1→2, 2→3, 2→4), each labeled with `t(labelKey)`;
-   - a 3D block printing `course.badge` (34 px display font, squeezed to ≤ 70 px: 3 letters fit naturally);
-   - a star and motion lines. `land.art` is its alt text.
-   Choose the four art icons to tell the course's core story left to right (FDE: customer → agent → model → data).
-2. **Steps** (dark band): `land.steps.title`/`lede`, four stats (lessons, steps, readings, languages), and one card
-   per roadmap step: number, `course.stepIcons[step.number]` icon (fallback `book`), phase, title, counts, and a
-   progress bar from saved progress.
-3. **How it works**: three cards from shared `land.how.*` keys (override per course in `ui.js` if the wording does
-   not fit the topic).
-4. **Footer**: keyboard hint and `land.credit` with `{roadmap}` linked to `ROADMAP.source`.
+1. **Top bar**: crumb `All courses / <course name>` (the first part links to `FR_SITE.home`; left out when `home` is
+   not set), and the usual tools (roadmap link, course picker when ≥ 2 courses, language, theme).
+2. **Heading card**, with a thick top stripe in `course.color`: `land.kicker` chip, `land.title`, `land.lede`, a
+   Start/Continue button (continues the last lesson) and the overall progress bar.
+3. **Steps**: `land.steps.title`/`lede` and one card per roadmap step: number, phase, `course.stepIcons[n]` icon
+   (fallback `book`), title, lesson count, progress bar; done steps get a check.
+4. **Footer**: keyboard hint (`home.keys`), `land.credit` with `{roadmap}` linked to `ROADMAP.source`, report row.
+
+`course.color` is set as the CSS variable `--course` (heading stripe, the sidebar's diamond mark). Pick a color the
+hub does not already use, light enough for dark ink on the hub card. Lesson colors never change per course, so a
+green token means the same thing everywhere.
 
 `stepIcons`: one per step, chosen so the grid of cards reads like a table of contents at a glance; avoid repeating
 the same icon on neighbouring steps.
 
-Screenshot the landing (`COURSE=<id> scripts/shot.sh '#/' /tmp/<id>-home.png`, add `dark` as a third argument for
-dark mode) and look for: badge legible, four art boxes meaningful, kicker/title not wrapping awkwardly, step cards'
-icons distinct.
+Screenshot the course home (`node scripts/shots.mjs <outdir> '#/'`, add `--dark`; or `scripts/shot.sh` in older
+copies) and look for: the color stripe visible, title not wrapping awkwardly, step cards' icons distinct.

@@ -22,8 +22,8 @@ load. Warnings: fewer than 3 steps, no quiz, focus on a hidden node, `readMore` 
 ## Screenshots (look at them; the validator can't see ugliness)
 
 ```sh
-COURSE=<id> scripts/shot.sh '#/' /tmp/<id>-home.png                 # landing
-COURSE=<id> scripts/shot.sh '#/' /tmp/<id>-home-dark.png dark       # landing, dark
+COURSE=<id> scripts/shot.sh '#/' /tmp/<id>-home.png                 # course home
+COURSE=<id> scripts/shot.sh '#/' /tmp/<id>-home-dark.png dark       # course home, dark
 COURSE=<id> scripts/shot.sh '#/m/step-3' /tmp/<id>-step3.png        # a step page (intro + lessons + reading list)
 COURSE=<id> scripts/shot.sh '#/l/<lesson-id>/4' /tmp/<lesson-id>-4.png   # step 4 of a lesson (1-based)
 ```
@@ -46,11 +46,11 @@ Per-language screenshots: see i18n.md (Chromium `--accept-lang=<code>`).
 
 Look for: arrow labels over boxes or arrowheads, callouts covering the active path, text wrapping into tall thin
 boxes, nodes crowding the canvas edge, dimmed steps where the focus is unclear, icons that don't match, metrics
-chips wrapping into two rows, and on the landing: badge, art labels, step-card icons.
+chips wrapping into two rows, and on the course home: the color stripe and step-card icons.
 
 Local preview for the user: `xdg-open index.html?course=<id>` doesn't pass the query through some openers; use
 `python3 -m http.server` in ENGINE and `http://localhost:8000/?course=<id>`, or open `index.html` and pick the course
-on the landing.
+in the top bar's course picker.
 
 ## Commits
 
@@ -61,7 +61,7 @@ commit messages with the attribution lines the session asks for.
 
 Commit order and messages, as in the FDE history (`git log --oneline`):
 
-1. `Add <Name> course: roadmap, settings and landing copy` (course.js, ui.js, roadmap.js, gen_roadmap.py, empty
+1. `Add <Name> course: roadmap, settings and course-home copy` (course.js, ui.js, roadmap.js, gen_roadmap.py, empty
    lesson files, courses/index.js, README row + credits, NOTICE if needed).
 2. One commit per lesson: `Add lesson: <Lesson title> (step N)`. Either directly on `main`, or on a branch
    `lesson/<lesson-id>` merged with `git merge --no-ff` (the FDE lessons were built that way, in parallel).
@@ -87,4 +87,6 @@ the same repo; never `git add -A`, add paths explicitly), and the README/CONTENT
 - `node scripts/validate.js` and `node scripts/i18n.js check`: 0 errors across every course.
 - Landing and every lesson step screenshotted and clean; no console errors.
 - Course registered, README table and Credits updated, `land.credit` set in every language, `NOTICE` if required.
+- Hub updated (`hub.md`): card with badge, color, blurb and stats; kicker and lesson totals; footer credit; all 15
+  languages in its `i18n.js`. The hub is its own repo: commit and push it separately (ask first, it is public).
 - One commit per lesson; nothing pushed unless the user asked.
