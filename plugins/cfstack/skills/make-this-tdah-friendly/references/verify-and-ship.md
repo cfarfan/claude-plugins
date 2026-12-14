@@ -32,6 +32,14 @@ COURSE=<id> scripts/shot.sh '#/l/<lesson-id>/4' /tmp/<lesson-id>-4.png   # step 
 (any `Uncaught` line is a bug). `COURSE` is only needed for a course other than the first. Keep screenshots out of the
 repo (`*.png` is gitignored except `assets/`); use `/tmp` or the scratchpad, then open them with the Read tool.
 
+For many images, use one browser instead (see the Chromium/Chrome rule in SKILL.md: at most 3 screenshot jobs or
+agents at once, delete shots after review):
+
+```sh
+node scripts/shots.mjs <scratch>/shots <lesson-id> [more ids] [--course=<id>] [--dark]   # every step, one Chromium
+node scripts/shots.mjs <scratch>/shots '#/' '#/m/step-3' [--course=<id>]                  # given routes
+```
+
 For each new lesson, shoot every step. For a theme check, the 8-bit and other themes can't be selected by shot.sh;
 judge them in a real browser (Alt+T) or skip if the light/dark shots are clean and no custom colors were used.
 Per-language screenshots: see i18n.md (Chromium `--accept-lang=<code>`).

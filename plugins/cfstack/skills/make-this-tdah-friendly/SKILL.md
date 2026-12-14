@@ -91,14 +91,16 @@ skeleton). The loop per lesson:
 
 1. Write the lesson into `lessons/stepNN.js` (`window.LESSONS.push({...})`).
 2. `node scripts/validate.js <id>`: 0 errors, and fix warnings too.
-3. Screenshot every step: `COURSE=<id> scripts/shot.sh '#/l/<lesson-id>/<n>' /tmp/<lesson-id>-<n>.png`, then
-   look at the images (Read tool). Fix overlapping labels, crowded boxes, callouts covering arrows, tiny text.
+3. Screenshot every step with one browser: `node scripts/shots.mjs <scratch>/shots <lesson-id> --course=<id>`
+   (or `COURSE=<id> scripts/shot.sh '#/l/<lesson-id>/<n>' <file>.png` for one image), then
+   look at the images (Read tool), and delete them after the commit. Fix overlapping labels, crowded boxes, callouts covering arrows, tiny text.
 4. Commit that lesson alone: `Add lesson: <Title> (step N)`.
 
 Going faster with subagents: give each one a disjoint set of step files (never two agents on one `stepNN.js`), the
 plan lines for its lessons, and `SKILL_DIR/references/lesson-authoring.md`. Either run them with worktree isolation,
 each committing per lesson on a `lesson/<lesson-id>` branch that you merge (that is how the FDE history looks), or have
-them only write files and do the validate/screenshot/commit loop yourself, lesson by lesson.
+them only write files and do the validate/screenshot/commit loop yourself, lesson by lesson. Respect the
+**Chromium/Chrome rule** below: at most 3 agents at a time.
 
 ### The ADHD-friendly rules (non-negotiable)
 
@@ -143,6 +145,21 @@ to `main` republishes the public site: **push only when the user asks.** The new
 
 ## Rules of thumb
 
+- **Chromium/Chrome rule (machine resources).** Every headless Chromium costs ~200 MB of RAM and leaves temp folders
+  in `/tmp`, which is a small tmpfs with a per-user quota on the user's laptop (4 cores, ~7 GB RAM). Nine parallel
+  agents each taking screenshots drove the load to 54, filled the RAM and swap, and hit "Disk quota exceeded" in
+  `/tmp`, which broke every agent's shell. So:
+  - Run **at most 3** subagents or screenshot jobs at the same time, counting yourself; leave headroom for the
+    desktop and the user's own browser. Start more only when one finishes, not as one big batch.
+  - Prefer **one browser for many shots**: `node scripts/shots.mjs <outdir> <lesson-id>...` (every step of each
+    lesson from a single headless Chromium; it removes its profile when done). If the engine has no `shots.mjs`,
+    copy it from `~/repositories/blind75-lessons/scripts/shots.mjs`. Use `scripts/shot.sh` (one Chromium per
+    image) only for a single image. Never run screenshot commands in the background or in parallel loops.
+  - Keep screenshots in the scratchpad, look at them, then **delete them** once the lesson is committed.
+  - If commands fail with `EDQUOT` / "Disk quota exceeded", check `df -h /tmp` and `du -sh /tmp/scoped_dir*`
+    (Chromium leftovers from killed runs). Ask the user before deleting anything you did not create.
+  - If the load average stays above the thread count (`uptime`, `nproc`), stop launching work and let running jobs
+    finish; don't kill them.
 - Don't change the engine (`app.js`, `layout.js`, `icons.js`, CSS, `i18n/core.js`, `scripts/`) to suit one course
   unless the user agrees; it changes the FDE course too. If you do, run the validator for every course and
   screenshot an FDE lesson as well, and commit the engine change separately.
