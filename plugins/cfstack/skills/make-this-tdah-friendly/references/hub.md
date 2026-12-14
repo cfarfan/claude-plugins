@@ -5,7 +5,7 @@ https://cfarfan.github.io/ is the user's site root and the **only landing page**
 
 ```
 index.html            hero, "Pick a course" cards, "How a lesson works", footer credits (English text + data-i18n keys)
-style.css             bold grainy landing look; cream/black palette; course colors .c-<id>; the seven themes
+style.css             bold grainy landing look; the main yellow (#f7e52a, light and dark), black bands; course colors .c-<id>; the seven themes
 hub.js                language (saved, else browser language, else English) and theme (Alt+T / Alt+Shift+T, button)
 i18n.js               HUB_LANGS (same list as the engine's LANGS) and HUB_I18N[lang] for all 15 languages
 assets/pixel-font.css the 8-bit theme's font (copied from the engine)

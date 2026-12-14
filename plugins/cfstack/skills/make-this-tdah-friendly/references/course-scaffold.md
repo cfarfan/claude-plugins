@@ -30,7 +30,7 @@ window.COURSE = {
 };
 ```
 
-- Colors in use: FDE `#f7e52a` (yellow), Blind 75 `#7cc8ff` (sky blue). The hub's palette is cream and black.
+- Colors in use: FDE `#f7e52a` (yellow), Blind 75 `#7cc8ff` (sky blue). The hub's own color is the same yellow as FDE (#f7e52a): it is the site's main color.
 - `badge`/`art` belonged to the old per-course landing and are gone; the badge now lives only on the hub card.
 - Icons are keys of `window.ICONS` in `icons.js` (list in `visual-style.md`).
 
