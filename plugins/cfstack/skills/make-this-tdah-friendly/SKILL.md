@@ -159,19 +159,19 @@ at `https://cfarfan.github.io/<site-repo>/?course=<id>`; a course with its own s
 
 ## Rules of thumb
 
-- **Chromium/Chrome rule (machine resources).** Every headless Chromium costs ~200 MB of RAM and leaves temp folders
+- **Chromium/Chrome rule (machine resources).** Every headless Chrome costs ~200 MB of RAM and leaves temp folders
   in `/tmp`, which is a small tmpfs with a per-user quota on the user's laptop (4 cores, ~7 GB RAM). Nine parallel
   agents each taking screenshots drove the load to 54, filled the RAM and swap, and hit "Disk quota exceeded" in
   `/tmp`, which broke every agent's shell. So:
   - Run **at most 3** subagents or screenshot jobs at the same time, counting yourself; leave headroom for the
     desktop and the user's own browser. Start more only when one finishes, not as one big batch.
   - Prefer **one browser for many shots**: `node scripts/shots.mjs <outdir> <lesson-id>...` (every step of each
-    lesson from a single headless Chromium; it removes its profile when done). If the engine has no `shots.mjs`,
-    copy it from `~/repositories/blind75-lessons/scripts/shots.mjs`. Use `scripts/shot.sh` (one Chromium per
+    lesson from a single headless Chrome; it removes its profile when done). If the engine has no `shots.mjs`,
+    copy it from `~/repositories/blind75-lessons/scripts/shots.mjs`. Use `scripts/shot.sh` (one Chrome per
     image) only for a single image. Never run screenshot commands in the background or in parallel loops.
   - Keep screenshots in the scratchpad, look at them, then **delete them** once the lesson is committed.
   - If commands fail with `EDQUOT` / "Disk quota exceeded", check `df -h /tmp` and `du -sh /tmp/scoped_dir*`
-    (Chromium leftovers from killed runs). Ask the user before deleting anything you did not create.
+    (browser leftovers from killed runs). Ask the user before deleting anything you did not create.
   - If the load average stays above the thread count (`uptime`, `nproc`), stop launching work and let running jobs
     finish; don't kill them.
 - Don't change the engine (`app.js`, `layout.js`, `icons.js`, CSS, `i18n/core.js`, `scripts/`) to suit one course
@@ -202,7 +202,7 @@ Things the engine does not do; work within them or raise them with the user rath
   are only a warning. No link checker.
 - Themes are shared by every course and the hub (`fr.theme`); a course only adds its own `color` (course-home
   stripe, sidebar mark, hub card), and lessons look the same in every course.
-- `scripts/shot.sh` takes no theme or language option (only `dark`); call Chromium directly with
+- `scripts/shot.sh` takes no theme or language option (only `dark`); call Chrome directly with
   `--accept-lang=<code>` for other languages (see `references/i18n.md`), and check themes in a real browser.
 - `index.html` has one static `<title>` and no per-course meta/Open Graph tags.
 - `NOTICE` in the engine still names the old paths `content/roadmap.js` and `scripts/gen_roadmap.py` (now

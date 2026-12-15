@@ -1,7 +1,9 @@
 # Verify and ship
 
 All commands run from the ENGINE root. Node is the only dependency (`scripts/*.js` use `fs`, `path`, `vm`);
-screenshots need Chromium (`chromium`, `google-chrome-stable` or `google-chrome`).
+screenshots need Google Chrome (`google-chrome-stable`, `google-chrome` or `/opt/google/chrome/chrome`; Chromium is only a
+fallback, and the user's machine no longer has it). Both scripts run it headless with a throwaway `--user-data-dir`,
+so the user's own Chrome profile is never touched.
 
 ## Checks
 
@@ -36,13 +38,13 @@ For many images, use one browser instead (see the Chromium/Chrome rule in SKILL.
 agents at once, delete shots after review):
 
 ```sh
-node scripts/shots.mjs <scratch>/shots <lesson-id> [more ids] [--course=<id>] [--dark]   # every step, one Chromium
+node scripts/shots.mjs <scratch>/shots <lesson-id> [more ids] [--course=<id>] [--dark]   # every step, one browser
 node scripts/shots.mjs <scratch>/shots '#/' '#/m/step-3' [--course=<id>]                  # given routes
 ```
 
 For each new lesson, shoot every step. For a theme check, the 8-bit and other themes can't be selected by shot.sh;
 judge them in a real browser (Alt+T) or skip if the light/dark shots are clean and no custom colors were used.
-Per-language screenshots: see i18n.md (Chromium `--accept-lang=<code>`).
+Per-language screenshots: see i18n.md (Chrome `--accept-lang=<code>`).
 
 Look for: arrow labels over boxes or arrowheads, callouts covering the active path, text wrapping into tall thin
 boxes, nodes crowding the canvas edge, dimmed steps where the focus is unclear, icons that don't match, metrics
