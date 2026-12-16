@@ -10,7 +10,7 @@ A plugin marketplace with one plugin so far.
 
 ```
 /plugin marketplace add cfarfan/claude-plugins     # or a local path to this repo
-/plugin install cfstack@cfarfan
+/plugin install cfstack@cfarfan-plugins
 ```
 
 ## Develop
