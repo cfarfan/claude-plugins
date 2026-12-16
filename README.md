@@ -4,7 +4,7 @@ A plugin marketplace with one plugin so far.
 
 | Plugin | What it holds |
 |---|---|
-| `cfstack` | `cfstack:make-this-tdah-friendly`: turn a learning roadmap into an animated, ADHD-friendly crash course for cfarfan.github.io |
+| `cfstack` | `cfstack:make-this-adhd-friendly`: turn a learning roadmap into an animated, ADHD-friendly crash course for cfarfan.github.io |
 
 ## Install
 

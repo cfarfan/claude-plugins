@@ -1,16 +1,16 @@
 ---
-name: make-this-tdah-friendly
+name: make-this-adhd-friendly
 description: >
   Turn a good learning roadmap (usually a GitHub repo README listing steps, topics and reading links) into a short,
   animated, ADHD-friendly crash course inside the user's own static course engine (the one behind
   cfarfan.github.io/fde-roadmap-lessons, repo ~/repositories/fde-roadmap-lessons): one folder under courses/<id>/ with
   a generated roadmap.js, original step-by-step diagram lessons with a quiz, course-home copy, a card on the
-  cfarfan.github.io hub, translations, validation, screenshots and one commit per lesson. "TDAH" is Spanish for ADHD. Use when the user shares a roadmap, curriculum,
-  syllabus, awesome-list or learning repo and wants it as a course. Triggers: make this tdah friendly, make this adhd
+  cfarfan.github.io hub, translations, validation, screenshots and one commit per lesson. Use when the user shares a roadmap, curriculum,
+  syllabus, awesome-list or learning repo and wants it as a course. Triggers: make this adhd friendly, make this tdah
   friendly, turn this roadmap into a course, crash course, animated lessons from this repo, add a course to my site.
 ---
 
-# Make this TDAH friendly
+# Make this ADHD friendly
 
 Turn someone else's good roadmap into a crash course a distractible brain can finish: every lesson is one idea,
 shown as a diagram that moves, stepped through in 4–7 short screens, closed by one or two quick questions. The
