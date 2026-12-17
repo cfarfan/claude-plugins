@@ -23,7 +23,8 @@ and https://cfarfan.github.io/ (repo `~/repositories/cfarfan.github.io`, plain H
 page**: one card per course in that course's color, 15 languages, the same seven themes on Alt+T. A course site has
 no landing of its own: its `#/` is a plain **course home** (heading, Start/Continue, progress, one card per step) in
 the normal sidebar layout, with an "All courses" crumb back to the hub (`FR_SITE.home`). Courses tell themselves
-apart by `COURSE.color` (FDE yellow `#f7e52a`, Blind 75 sky blue `#7cc8ff`); a new course needs a new, distinct color.
+apart by `COURSE.color`: FDE yellow `#f7e52a`, Blind 75 sky blue `#7cc8ff`, System Design mint `#7ee2a8`,
+Cryptography lavender `#b9a2f5`, Networking orange `#ffab70`; a new course needs a new, distinct color.
 Details: `references/hub.md`.
 
 Below, `ENGINE` is the engine repo and `SKILL_DIR` is the folder this file is in.
@@ -39,14 +40,16 @@ plain static site: `index.html`, `app.js`, `layout.js`, `icons.js`, `styles.css`
   if anything here disagrees.
 - **Engine absent, or the user wants a separate site** (the usual choice now: one site per course, all listed on
   the hub): start from a copy of the engine, everything except the course folder and `.git/`. The newest copy is
-  `~/repositories/blind75-lessons` (adds a code panel, compact `cell` nodes and `scripts/shots.mjs`); copy that one
-  and drop `courses/blind75/` if those help, or the FDE repo otherwise:
+  `~/repositories/networking-lessons` (shuffled quiz options, the brand linking to the hub, the "Report a problem"
+  bubble with issue forms, the black dark theme, `scripts/shots.mjs`); Blind 75 also has a code panel and compact
+  `cell` nodes. Copy the newest one and drop its `courses/<id>/`:
   ```sh
   git clone https://github.com/cfarfan/fde-roadmap-lessons <new-site>     # or copy the local folder
   cd <new-site> && rm -rf .git courses/fde && git init
   ```
-  Then: keep `FR_SITE.name`/`mark`/`home` (`home: 'https://cfarfan.github.io/'`) and leave only the new course in
-  `courses/index.js`; rewrite the README's course table and Credits; replace `NOTICE` with the new source's notice
+  Then: keep `FR_SITE.name`/`mark`/`home` (`home: 'https://cfarfan.github.io/'`), point `FR_SITE.issues` at the new
+  repo's `/issues/new`, and leave only the new course in `courses/index.js`; after creating the GitHub repo, create the
+  issue labels the forms use (`gh label create report|content|translation`); rewrite the README's course table and Credits; replace `NOTICE` with the new source's notice
   (or delete it); keep `.nojekyll`. Ask the user before creating a GitHub repo or enabling Pages, and add the course
   to the hub (step 7).
 
@@ -65,6 +68,8 @@ Other agents may be working in `ENGINE` at the same time (translations, other le
    - CC-BY-SA: as above, and say in the README that `roadmap.js` stays under CC-BY-SA.
    - CC-BY-NC / -ND, or **no license**: do not copy the intros. Write your own step titles/intros, keep only links,
      and tell the user what you did and why. Ask if unsure.
+   - Read the source's README too: it may ask more than the license does (the networking book asks derivative
+     works to be discussed with the authors), in which case write original intros and keep only links.
    - Lessons are always original writing. Never copy linked articles or videos; `readMore` only links to them.
 3. Note the roadmap's structure: how steps are marked (heading pattern), where the links are, which are videos.
 
@@ -77,6 +82,8 @@ Other agents may be working in `ENGINE` at the same time (translations, other le
   (FDE: Discover, Learn the toolbox, Prototype, Prove value, Harden, Deploy, ...). Keep the roadmap's order.
 - **Lessons**: 1–4 per step (FDE averaged 3). Pick the concepts that have a *moving-parts story*: something travels,
   changes, fails, or is compared. Skip what is only a definition; the step's reading list covers it.
+- **Check overlap with the other courses** (`grep -ho "id: *'[a-z0-9-]*'" ~/repositories/*-lessons/courses/*/lessons/*.js`):
+  link to a lesson that already exists instead of repeating it, and say in the plan which topics stay in which course.
 - For each lesson write one line: `id · title · the one idea · the concrete scenario (who, which numbers)`.
 - Size for a crash course: 15–45 lessons, ~3–5 minutes each. If the roadmap is huge, propose a cut and say what
   stays in the reading lists only.
@@ -132,6 +139,12 @@ them only write files and do the validate/screenshot/commit loop yourself, lesso
 - **Reader sets the pace**: no autoplay between steps; ←/→, replay and pause are built in, and
   `prefers-reduced-motion` freezes tokens.
 
+### Review the whole course
+
+After the last lesson, review the course for consistency before translating: numbers, cast, addresses and node kinds
+that must agree across lessons, and the arithmetic. Two review agents, findings fixed as `Review: ...` commits;
+`references/verify-and-ship.md` ("Consistency review"). The user has asked for this on every course.
+
 ## 5. Course home, hub card and look
 
 `references/visual-style.md`: the isometric slab look, node kinds and their colors, the 85 icon names, the seven
@@ -142,8 +155,10 @@ the FDE-tuned icon rules would miss. Screenshot `#/` in light, dark and one loud
 ## 6. Translations (optional, after English is final)
 
 `references/i18n.md`: English is the source; each language is text-only overlays in `courses/<id>/i18n/<lang>/`.
-Run one subagent per language in parallel; each writes only its own folder and returns its `courses/<id>/ui.js`
-block as a JSON file that you merge, then list the language in `course.translations`. Gate with
+Run one subagent per language, three at a time, from a brief written with `references/translator-brief.md`; each
+writes only its own folder and returns its `courses/<id>/ui.js` block as a JSON file. Merge each language as it
+reports with `scripts/merge-translation.sh` (adds the ui block and the `translations` entry, checks, commits).
+Translators check the English as they go; fix what they find in English and every translation already written. Gate with
 `node scripts/i18n.js <id> check` and `node scripts/validate.js <id>` (translated text changes box sizes). One commit
 per language: `Add <Language> translation of the roadmap and all N lessons`.
 
@@ -174,6 +189,12 @@ at `https://cfarfan.github.io/<site-repo>/?course=<id>`; a course with its own s
     (browser leftovers from killed runs). Ask the user before deleting anything you did not create.
   - If the load average stays above the thread count (`uptime`, `nproc`), stop launching work and let running jobs
     finish; don't kill them.
+  - Claude Code may stop a background local server when memory runs low; don't restart it unasked.
+- **Usage limits.** An agent stopped by a usage limit keeps its files; after the reset continue it with SendMessage
+  instead of starting a new one.
+- **Engine changes go to every course repo.** Each course site has its own engine copy (five repos, see
+  `references/verify-and-ship.md`); a fix to `app.js`, `styles.css` or `themes.css` is made in all of them (and the
+  hub's `style.css` for theme colors), one commit per repo.
 - Don't change the engine (`app.js`, `layout.js`, `icons.js`, CSS, `i18n/core.js`, `scripts/`) to suit one course
   unless the user agrees; it changes the FDE course too. If you do, run the validator for every course and
   screenshot an FDE lesson as well, and commit the engine change separately.
@@ -217,4 +238,7 @@ Things the engine does not do; work within them or raise them with the user rath
 - `references/visual-style.md`: isometric look, kinds and colors, icon names, themes, the course home.
 - `references/hub.md`: the cfarfan.github.io hub, adding a course card, `FR_SITE.home`, shared language and theme.
 - `references/i18n.md`: translation files, the source/check commands, parallel per-language subagents.
-- `references/verify-and-ship.md`: validator, i18n check, screenshots, commit conventions, push and Pages.
+- `references/verify-and-ship.md`: validator, i18n check, screenshots, consistency review, commit conventions, push
+  and Pages, the five course repos.
+- `references/translator-brief.md`: the brief each translator subagent gets.
+- `scripts/merge-translation.sh`: merge one finished language (ui strings, `translations`, checks, commit).

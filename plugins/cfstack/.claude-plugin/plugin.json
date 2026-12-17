@@ -1,7 +1,7 @@
 {
   "name": "cfstack",
   "description": "cfarfan's skills. make-this-adhd-friendly turns a learning roadmap into a short, animated, ADHD-friendly crash course on cfarfan.github.io.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": { "name": "cfarfan" },
   "keywords": ["courses", "learning", "adhd", "roadmap"]
 }

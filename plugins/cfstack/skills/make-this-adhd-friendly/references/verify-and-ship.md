@@ -73,11 +73,29 @@ Commit order and messages, as in the FDE history (`git log --oneline`):
 Before each commit: validator clean, `git status` shows only your files (other agents may have uncommitted work in
 the same repo; never `git add -A`, add paths explicitly), and the README/CONTENT stay accurate.
 
+## Consistency review (after the last lesson, before translating)
+
+Spawn two review agents (one per half of the steps; that plus you stays within three) with the course's cast and
+numbers sheet, asking for a list, not edits: numbers that disagree between text, metrics, subs and callouts, or
+between lessons; the same host, person or address drawn with different node kinds; arithmetic that doesn't hold; bold
+terms that aren't the step's new term; icons that don't match; claims that are out of date. Then fix each finding as
+its own commit `Review: <what>` (or let each agent commit on a branch in a worktree and cherry-pick them:
+`git worktree add -b review-a ../wt-a main`, then `git cherry-pick $(git merge-base main review-a)..review-a`, then
+remove the worktree and branch). Leave judgment calls (realism vs. simplicity) to the user and say which you left.
+The user asks for this review on every course; do it without being asked.
+
 ## Push and deploy
 
-- GitHub repo `cfarfan/fde-roadmap-lessons`, public; GitHub Pages serves `main` from the repo root (`.nojekyll`
+- Every course is its own public repo with its own copy of the engine: `fde-roadmap-lessons`, `blind75-lessons`,
+  `system-design-lessons`, `cryptography-lessons`, `networking-lessons` (all `cfarfan/`, Pages from `main`). An engine
+  fix (quiz, theme, layout) belongs in all five: apply it in each, validate each, one commit per repo.
+- Example: GitHub repo `cfarfan/fde-roadmap-lessons`, public; GitHub Pages serves `main` from the repo root (`.nojekyll`
   keeps files as-is). Every push to `main` republishes https://cfarfan.github.io/fde-roadmap-lessons/.
-- **Push only when the user asks.** Pushing is publishing. When asked: `git push origin main`.
+- **Push only when the user asks**, and only what they asked for. Pushing is publishing. When asked:
+  `git fetch` first: the user also commits from elsewhere (e.g. a shared engine change); rebase local commits onto
+  `origin/main` (stash untracked work with `git stash push -u` first) and re-run the validator before `git push origin main`.
+- To publish only some local commits (e.g. an engine fix while translations stay local): branch from `origin/main`,
+  cherry-pick those commits, `git push origin <branch>:main`, then rebase `main` onto it and delete the branch.
 - After a push, confirm the deploy: `gh run list --repo cfarfan/fde-roadmap-lessons --limit 3` (the
   "pages build and deployment" run) or `gh api repos/cfarfan/fde-roadmap-lessons/pages/builds/latest --jq .status`,
   then load `https://cfarfan.github.io/fde-roadmap-lessons/?course=<id>` (allow a minute for the CDN).
@@ -91,4 +109,5 @@ the same repo; never `git add -A`, add paths explicitly), and the README/CONTENT
 - Course registered, README table and Credits updated, `land.credit` set in every language, `NOTICE` if required.
 - Hub updated (`hub.md`): card with badge, color, blurb and stats; kicker and lesson totals; footer credit; all 15
   languages in its `i18n.js`. The hub is its own repo: commit and push it separately (ask first, it is public).
+- Consistency review done and its fixes committed; any translation of a fixed string updated too.
 - One commit per lesson; nothing pushed unless the user asked.

@@ -58,7 +58,7 @@ all courses): keep the same 24×24 stroke style, and re-check FDE screenshots af
 
 ## Themes (styles.css, themes.css)
 
-`light` and `dark` (in styles.css; no `data-theme` = follow the system), plus `citrus`, `bubblegum`, `synthwave`,
+`light` and `dark` (in styles.css; no `data-theme` = follow the system; dark is neutral black: `--bg #050505`, `--panel #111111`, `--panel-2 #1a1a1a`, `--ink #ededed`, `--line #2a2a2a`, soft tints at ~17% over black, set in two identical blocks, `:root[data-theme="dark"]` and the `prefers-color-scheme` one; the tan person node `--k-person` is shared with light), plus `citrus`, `bubblegum`, `synthwave`,
 `volt`, `8bit` (themes.css). `Alt+T` / `Alt+Shift+T` cycle; saved in `localStorage['fr.theme']`, shared by all
 courses. Each theme sets the same variables (`--bg --panel --ink --accent --good --bad --info --warn --wire --cast
 --sheen --floor-a --floor-b --grid --glyph --k-*`). The hub (cfarfan.github.io) has the same seven themes in its

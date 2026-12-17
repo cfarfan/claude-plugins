@@ -21,7 +21,7 @@ window.LESSONS.push({
   nodes: [ /* 5–9 typical, 11 max seen */ ],
   edges: [ /* ... */ ],
   steps: [ /* 4–7 */ ],
-  quiz: [ /* 1–2 */ ],
+  quiz: [ /* 1–2; options are shuffled at render (app.js optionOrder, seeded by lesson id), so `answer` is the index in the authored list and its position there does not matter */ ],
   readMore: [ /* 1–3 links from the roadmap */ ],
 });
 
@@ -135,11 +135,21 @@ the trap. The last step names the general rule (`takeaway`) and often lights the
   policies?"'`). Lesson titles name the idea (`'Why we split data three ways'`).
 - Use a no-break space (` `) to keep `84 %`-style pairs together in boxes.
 - Escape apostrophes in single-quoted strings (`'customer\'s'`).
+- **A course-wide cast and numbers sheet.** Courses reuse a cast (Ana, Ben, Mallory), example hosts
+  (`shop.example` = 203.0.113.10), prices and timings across many lessons. Keep a short list of them in the
+  scratchpad while authoring and give it to every authoring agent; the same thing drawn twice must be the same node
+  kind and the same number (most review fixes so far were these: a host drawn as a person in one lesson and a service
+  in another, a 54 ms hop that the next lesson's numbers made 77 ms).
+- **Do the arithmetic** for every derived number (sums of round trips, products, differences between hops) and recheck
+  it after any edit to one of its inputs.
+- Link to a lesson of another course instead of repeating it: an inline `<a href="https://cfarfan.github.io/<repo>/#/l/<lesson-id>">`
+  in `text` renders as a link; translators keep the URL and translate the link text.
 
 ## Quiz
 
 - 1–2 questions (FDE averaged 1.9), applied to a *new* small scenario, not a recall of a sentence.
-- 3–4 options; wrong options are things a smart beginner would pick. Vary the position of the right answer.
+- 3–4 options; wrong options are things a smart beginner would pick. The engine shuffles options per question, so
+  the right answer's authored position does not show; keep options free of "all of the above" / "both A and B".
 - `why`: one or two sentences giving the rule, not "because B is right".
 
 ## Skeleton
