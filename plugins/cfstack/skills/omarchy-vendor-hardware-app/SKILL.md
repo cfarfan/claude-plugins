@@ -134,6 +134,7 @@ Read `/home/cfarfan/.gemini/config/skills/omarchy-make-plugin/SKILL.md` before w
    - **Battery Health & Power Draw**: `energy_full`/`charge_full` vs `*_design` %, `cycle_count`, live `W` (`power_now` or `current_now * voltage_now`).
    - **Network**: SSID + interface + kernel driver (`wlo1 · iwlwifi`) and IPv4 + Wi-Fi signal/TX bitrate (`iw dev <iface> link`) or Ethernet link speed (`/sys/class/net/<iface>/speed`), skipping virtual/docker bridges when a physical NIC is up.
    - **Temp Unit (`°C` | `°F`)**: Always display explicit units (`°C` / `°F`, never bare `°`) across the bar label, header, fan curves, and limits, with a persisted `temp_unit = "c" | "f"` toggle in `config.toml` + clickable `°C | °F` pills in the **Info** tab (and clicking the header temps).
+   - **Auto-expanding header**: Never split the popup header with fixed `0.62` / `0.38` width ratios — anchor `headerTitle` left-to-`headerTemps.left` with `rightMargin: Style.space(20)`, anchor `headerTemps` right, and compute `PopupCard.contentWidth` via `popup.fittedContentWidth(Math.max(Style.space(360), headerTitle.implicitWidth + Style.space(24) + headerTemps.implicitWidth + popup.padding * 2 + Style.space(8)))` so long model names and 3–4 digit temps always have breathing room and expand the popup automatically.
 
 ---
 
