@@ -133,6 +133,7 @@ Read `/home/cfarfan/.gemini/config/skills/omarchy-make-plugin/SKILL.md` before w
    - **Board / BIOS / Kernel**: `/sys/class/dmi/id/{board_name,bios_version,bios_date}`, `/proc/sys/kernel/osrelease`.
    - **Battery Health & Power Draw**: `energy_full`/`charge_full` vs `*_design` %, `cycle_count`, live `W` (`power_now` or `current_now * voltage_now`).
    - **Network**: SSID + interface + kernel driver (`wlo1 · iwlwifi`) and IPv4 + Wi-Fi signal/TX bitrate (`iw dev <iface> link`) or Ethernet link speed (`/sys/class/net/<iface>/speed`), skipping virtual/docker bridges when a physical NIC is up.
+   - **Temp Unit (`°C` | `°F`)**: Always display explicit units (`°C` / `°F`, never bare `°`) across the bar label, header, fan curves, and limits, with a persisted `temp_unit = "c" | "f"` toggle in `config.toml` + clickable `°C | °F` pills in the **Info** tab (and clicking the header temps).
 
 ---
 
