@@ -1,7 +1,7 @@
 {
   "name": "cfstack",
-  "description": "cfarfan's skills. make-this-adhd-friendly turns a learning roadmap into a short, animated, ADHD-friendly crash course on cfarfan.github.io.",
-  "version": "0.3.0",
+  "description": "cfarfan's skills: make-this-adhd-friendly (animated crash courses) and omarchy-vendor-hardware-app (native Rust hardware daemons & Omarchy bar plugins for laptop/peripheral vendors).",
+  "version": "0.4.0",
   "author": { "name": "cfarfan" },
-  "keywords": ["courses", "learning", "adhd", "roadmap"]
+  "keywords": ["courses", "learning", "adhd", "roadmap", "omarchy", "rust", "hyprland", "quickshell", "hardware"]
 }
